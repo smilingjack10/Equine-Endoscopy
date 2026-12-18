@@ -1,0 +1,7 @@
+# Native Windows x64; CPython 3.12. Do not install GUI OpenCV.
+numpy==2.2.6
+# Includes the FFmpeg backend used for AVI and MP4V video recording.
+opencv-python-headless==4.12.0.88
+Pillow==13.0.0
+pyinstaller==6.19.0
+pyinstaller-hooks-contrib==2026.4

@@ -1,0 +1,27 @@
+name: Build Windows portable app
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-portable:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Build portable app
+        run: python packaging/build_windows.py
+      - name: Upload portable app and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: Equine-Endoscopy-Windows-x64
+          path: |
+            packaging/dist/Equine-Endoscopy-*-windows-x64.zip
+            packaging/dist/Equine-Endoscopy-*-windows-x64-SHA256.txt
+          if-no-files-found: error
