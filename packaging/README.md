@@ -1,6 +1,6 @@
-# Equine Endoscopy for Windows x64
+# Equine Endoscopy release builds
 
-This directory builds a native, windowed PyInstaller **onedir** bundle from the project-root `main.py`. Onedir launches from its installed/extracted files, without the one-file bootloader's unpacking step. The bundle includes Python, Tcl/Tk, NumPy, Pillow, headless OpenCV (including its FFmpeg DLL for AVI and MP4V/MP4 recording), and the app icon. OpenCV is already an application dependency, so MP4 support requires no additional runtime package.
+Windows, Linux, and macOS are distributed as native PyInstaller **onedir** bundles from the project-root `main.py`. Onedir launches from its installed/extracted files, without the one-file bootloader's unpacking step. Each bundle includes Python, Tcl/Tk, NumPy, Pillow, and headless OpenCV with FFmpeg support. Build each release on its target operating system and CPU architecture; these scripts do not cross-compile.
 
 ## Build on a Windows machine
 
@@ -45,3 +45,15 @@ Get-FileHash .\packaging\dist\Equine-Endoscopy-0.1.0-windows-x64.zip -Algorithm 
 ## Build environment status
 
 The Linux/WSL workspace has no usable native Windows interop or Wine; Linux PyInstaller cannot produce a supported Windows x64 bundle. No Windows binary was built or launch-tested there. Run the same command on a Windows x64 workstation or hosted Windows x64 runner and upload the resulting ZIP (and optional installer) from `packaging\dist`.
+
+## Linux and macOS
+
+Use CPython 3.12 with Tcl/Tk on the native build machine and run:
+
+```sh
+python3.12 packaging/build_native.py --version 0.1.0
+```
+
+The script builds an isolated environment from `requirements-native.txt` and creates a checksum. Linux produces `Equine-Endoscopy-<version>-linux-<architecture>.tar.gz`; macOS produces `Equine-Endoscopy-<version>-macos-<architecture>.zip` containing an `.app` bundle. macOS packaging uses the system `ditto` tool to preserve bundle metadata and includes a camera-usage privacy description. Packages are unsigned and, on macOS, not notarized. The app does not install camera drivers or system dependencies.
+
+For the Dell Latitude 5540, Ubuntu 26.04 LTS 64-bit is the recommended Linux desktop; if the laptop is an older Latitude E5540, use Xubuntu 26.04 LTS for a lighter desktop. Build the Linux release on Ubuntu 24.04 or an older supported baseline, then test on the target system. Install, hardware compatibility, smoke-test, and data-location instructions are in [INSTALL-LINUX-MAC.md](INSTALL-LINUX-MAC.md). Linux and macOS builds have not been produced or hardware-tested in this workspace.

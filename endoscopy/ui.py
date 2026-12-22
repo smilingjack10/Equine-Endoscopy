@@ -35,7 +35,13 @@ CODECS = {
 
 
 def library_location(demo):
-    base = Path(os.environ.get('LOCALAPPDATA', Path.home() / '.local' / 'share'))
+    if sys.platform == 'win32':
+        base = Path(os.environ.get('LOCALAPPDATA', Path.home() / 'AppData' / 'Local'))
+    elif sys.platform == 'darwin':
+        base = Path.home() / 'Library' / 'Application Support'
+    else:
+        data_home = Path(os.environ.get('XDG_DATA_HOME', Path.home() / '.local' / 'share'))
+        base = data_home if data_home.is_absolute() else Path.home() / '.local' / 'share'
     return base / ('Equine Endoscopy Demo' if demo else 'Equine Endoscopy')
 
 
@@ -419,31 +425,35 @@ class App:
         destination = tk.StringVar(value=self.config['destination'])
         confirm = tk.BooleanVar(value=False)
         paint(win, 'Camera and storage', size=15, bold=True).grid(row=0, column=0, columnspan=2, sticky='w')
-        for row, (label, variable, values) in enumerate((
-            ('Camera number (try 1 or 2 if you see the built-in webcam)', camera, tuple(map(str, range(16)))),
-            ('Windows camera driver', backend, BACKENDS), ('Requested resolution', size, SIZES),
-            ('Video format', codec, tuple(CODECS))), start=0):
-            paint(win, label, fg=MUTED).grid(row=1+row*2, column=0, columnspan=2, sticky='w', pady=(7, 2))
+        fields = [('Camera number (try 1 or 2 if you see the built-in webcam)', camera, tuple(map(str, range(16))))]
+        if os.name == 'nt':
+            fields.append(('Windows camera driver', backend, BACKENDS))
+        fields.extend((('Requested resolution', size, SIZES), ('Video format', codec, tuple(CODECS))))
+        row = 1
+        for label, variable, values in fields:
+            paint(win, label, fg=MUTED).grid(row=row, column=0, columnspan=2, sticky='w', pady=(7, 2))
             ttk.Combobox(win, textvariable=variable, values=values, state='readonly').grid(
-                row=2+row*2, column=0, columnspan=2, sticky='ew')
-        paint(win, 'Network destination (optional)', bold=True).grid(row=9, column=0, sticky='w', pady=(14, 2))
+                row=row + 1, column=0, columnspan=2, sticky='ew')
+            row += 2
+        paint(win, 'Network destination (optional)', bold=True).grid(row=row, column=0, sticky='w', pady=(14, 2))
         share_field = ttk.Entry(win, textvariable=destination, width=48)
-        share_field.grid(row=10, column=0, sticky='ew')
+        share_field.grid(row=row + 1, column=0, sticky='ew')
 
         def browse():
             path = filedialog.askdirectory(parent=win, mustexist=True)
             if path:
                 destination.set(path)
         share_browse = ttk.Button(win, text='Browse…', command=browse)
-        share_browse.grid(row=10, column=1, padx=(6, 0))
+        share_browse.grid(row=row + 1, column=1, padx=(6, 0))
         share_confirm = ttk.Checkbutton(win, text='Enable this folder for network copies', variable=confirm)
-        share_confirm.grid(row=11, column=0, columnspan=2, sticky='w', pady=(4, 0))
+        share_confirm.grid(row=row + 2, column=0, columnspan=2, sticky='w', pady=(4, 0))
         text = ('Demo captures cannot be copied to a share.' if self.demo else
-                'Use an existing mapped folder or UNC path. Tick Enable on first setup while it is reachable. '
+                'Use an existing mounted folder or network path. Tick Enable on first setup while it is reachable. '
                 'All files still waiting will be copied here; local originals are kept.')
-        paint(win, text, fg=MUTED, wraplength=425, justify='left').grid(row=12, column=0, columnspan=2, sticky='w', pady=(3, 5))
+        paint(win, text, fg=MUTED, wraplength=425, justify='left').grid(
+            row=row + 3, column=0, columnspan=2, sticky='w', pady=(3, 5))
         paint(win, f'Local library: {self.library.root}', fg=MUTED, wraplength=425, justify='left').grid(
-            row=13, column=0, columnspan=2, sticky='w', pady=(5, 10))
+            row=row + 4, column=0, columnspan=2, sticky='w', pady=(5, 10))
         if self.demo:
             for item in (share_field, share_browse, share_confirm):
                 item.state(['disabled'])
@@ -468,7 +478,7 @@ class App:
             self.sync.configure(target, confirm.get() and not self.demo)
             self.notice('Settings saved. Check the share status below for the connection result.')
             dismiss()
-        ttk.Button(win, text='Cancel', command=dismiss).grid(row=14, column=0, sticky='e', padx=(0, 7))
-        ttk.Button(win, text='Save settings', command=apply).grid(row=14, column=1, sticky='e')
+        ttk.Button(win, text='Cancel', command=dismiss).grid(row=row + 5, column=0, sticky='e', padx=(0, 7))
+        ttk.Button(win, text='Save settings', command=apply).grid(row=row + 5, column=1, sticky='e')
         win.protocol('WM_DELETE_WINDOW', dismiss)
         win.bind('<Escape>', lambda _event: dismiss())
