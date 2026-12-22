@@ -60,4 +60,4 @@ For the Dell Latitude 5540, Ubuntu 26.04 LTS 64-bit is the recommended Linux des
 
 ## Publishing a GitHub Release
 
-Push a version tag such as `v0.1.0` to trigger [the release workflow](../.github/workflows/release.yml). It builds native Windows x64, Linux x86_64, and macOS bundles on GitHub-hosted runners, then creates the GitHub Release with each archive and its SHA-256 manifest attached. The macOS archive targets the architecture of its runner.
+Push a version tag such as `v0.1.0` to trigger [the release workflow](../.github/workflows/release.yml). It builds native Windows x64, Linux x86_64, and macOS bundles on GitHub-hosted runners, then creates the GitHub Release with each archive and its SHA-256 manifest attached. The automated macOS archive targets Intel x86_64; Apple silicon can run it with Rosetta 2. To produce an Apple-silicon-native archive, run the native builder on an arm64 Mac.

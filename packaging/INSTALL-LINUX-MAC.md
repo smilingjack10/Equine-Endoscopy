@@ -48,7 +48,7 @@ The script creates an isolated build environment and writes the archive and chec
 
 ## macOS
 
-The macOS package must be built on a Mac with CPython 3.12 and Tcl/Tk. Run `python3.12 packaging/build_native.py --version 0.1.0` from the project root. This produces a `.zip` containing an `.app` bundle and its install guide. The bundle is unsigned and not notarized; macOS may require your organization's approved process to open it. Build separately on Apple silicon and Intel Macs when you need both architectures.
+The automated release is an Intel x86_64 `.zip` containing an `.app` bundle and its install guide; Apple silicon can run it with Rosetta 2. For a native Apple-silicon build, use an arm64 Mac with CPython 3.12 and Tcl/Tk, then run `python3.12 packaging/build_native.py --version 0.1.0` from the project root. The bundle is unsigned and not notarized; macOS may require your organization's approved process to open it.
 
 On first launch, grant camera access when macOS prompts. Confirm camera permission and the intended USB device in **System Settings → Privacy & Security → Camera**. Test the exact camera, recording format, and a long recording before clinical use.
 

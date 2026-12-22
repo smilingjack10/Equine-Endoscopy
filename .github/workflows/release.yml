@@ -21,7 +21,7 @@ jobs:
           - platform: linux-x86_64
             runner: ubuntu-24.04
           - platform: macos
-            runner: macos-15
+            runner: macos-15-intel
     steps:
       - uses: actions/checkout@v4
 
