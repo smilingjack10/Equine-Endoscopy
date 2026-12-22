@@ -1,0 +1,83 @@
+name: Build and publish release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-x64
+            runner: windows-latest
+          - platform: linux-x86_64
+            runner: ubuntu-24.04
+          - platform: macos
+            runner: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read release version
+        id: version
+        shell: bash
+        run: echo "value=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python (Windows and macOS)
+        if: matrix.platform != 'linux-x86_64'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Linux build prerequisites
+        if: matrix.platform == 'linux-x86_64'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3.12-venv python3-tk
+
+      - name: Build Windows bundle
+        if: matrix.platform == 'windows-x64'
+        run: python packaging/build_windows.py --version "${{ steps.version.outputs.value }}"
+
+      - name: Build Linux bundle
+        if: matrix.platform == 'linux-x86_64'
+        run: python3.12 packaging/build_native.py --version "${{ steps.version.outputs.value }}"
+
+      - name: Build macOS bundle
+        if: matrix.platform == 'macos'
+        run: python packaging/build_native.py --version "${{ steps.version.outputs.value }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.platform }}
+          path: packaging/dist/Equine-Endoscopy-*
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Create release and upload binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" release-assets/* \
+            --title "Equine Endoscopy ${GITHUB_REF_NAME}" \
+            --generate-notes \
+            --verify-tag
