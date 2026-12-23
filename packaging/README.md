@@ -56,8 +56,6 @@ python3.12 packaging/build_native.py --version 0.1.0
 
 The script builds an isolated environment from `requirements-native.txt` and creates a checksum. Linux produces `Equine-Endoscopy-<version>-linux-<architecture>.tar.gz`; macOS produces `Equine-Endoscopy-<version>-macos-<architecture>.zip` containing an `.app` bundle. macOS packaging uses the system `ditto` tool to preserve bundle metadata and includes a camera-usage privacy description. Packages are unsigned and, on macOS, not notarized. The app does not install camera drivers or system dependencies.
 
-For the Dell Latitude 5540, Ubuntu 26.04 LTS 64-bit is the recommended Linux desktop; if the laptop is an older Latitude E5540, use Xubuntu 26.04 LTS for a lighter desktop. Build the Linux release on Ubuntu 24.04 or an older supported baseline, then test on the target system. Install, hardware compatibility, smoke-test, and data-location instructions are in [INSTALL-LINUX-MAC.md](INSTALL-LINUX-MAC.md). Linux and macOS builds have not been produced or hardware-tested in this workspace.
-
 ## Publishing a GitHub Release
 
 Push a version tag such as `v0.1.0` to trigger [the release workflow](../.github/workflows/release.yml). It builds native Windows x64, Linux x86_64, and macOS bundles on GitHub-hosted runners, then creates the GitHub Release with each archive and its SHA-256 manifest attached. The automated macOS archive targets Intel x86_64; Apple silicon can run it with Rosetta 2. To produce an Apple-silicon-native archive, run the native builder on an arm64 Mac.
