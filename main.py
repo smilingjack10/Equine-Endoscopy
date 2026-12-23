@@ -4,10 +4,28 @@ import tkinter as tk
 from tkinter import messagebox
 
 
+def check_tk_image_bridge():
+    from PIL import Image, ImageTk
+
+    root = tk.Tk()
+    root.withdraw()
+    try:
+        image = ImageTk.PhotoImage(Image.new('RGB', (2, 2)), master=root)
+        root.update_idletasks()
+        if image.width() != 2 or image.height() != 2:
+            raise RuntimeError('Pillow/Tk image bridge returned an unexpected size.')
+    finally:
+        root.destroy()
+
+
 def main():
     parser = argparse.ArgumentParser(description='Equine Endoscopy capture workstation')
     parser.add_argument('--demo', action='store_true', help='use a synthetic feed and a separate local library')
+    parser.add_argument('--tk-smoke-test', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.tk_smoke_test:
+        check_tk_image_bridge()
+        return
     root = tk.Tk()
     root.title('Equine Endoscopy')
     width = min(1120, root.winfo_screenwidth() - 36)

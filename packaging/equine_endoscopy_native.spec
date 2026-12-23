@@ -18,7 +18,14 @@ a = Analysis(
     pathex=[str(repo)],
     binaries=[],
     datas=datas,
-    hiddenimports=['tkinter', 'cv2', 'numpy', 'PIL.ImageTk'],
+    hiddenimports=[
+        'tkinter',
+        'cv2',
+        'numpy',
+        'PIL.ImageTk',
+        'PIL._imagingtk',
+        'PIL._tkinter_finder',
+    ],
 )
 pyz = PYZ(a.pure)
 exe = EXE(

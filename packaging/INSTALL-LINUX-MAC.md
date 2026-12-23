@@ -40,7 +40,7 @@ Use CPython 3.12 with Tk installed on the Linux build computer. Ubuntu 24.04 pro
 
 ```sh
 sudo apt update
-sudo apt install python3.12 python3.12-venv python3-tk
+sudo apt install python3.12 python3.12-venv python3-tk xvfb
 python3.12 packaging/build_native.py --version 0.1.0
 ```
 

@@ -62,7 +62,8 @@ def verify_onedir(bundle):
             raise ValueError(f'Missing PyInstaller bundle file: _internal/{relative}')
     for pattern in ('python312.dll', '_tkinter.pyd', 'tcl*.dll', 'tk*.dll',
                     'cv2/cv2*.pyd', '**/opencv_videoio_ffmpeg*.dll',
-                    'numpy/**/_multiarray_umath*.pyd', 'PIL/_imaging.*.pyd'):
+                    'numpy/**/_multiarray_umath*.pyd', 'PIL/_imaging.*.pyd',
+                    'PIL/_imagingtk*.pyd'):
         matches = sorted(internal.glob(pattern))
         if not matches:
             raise ValueError(f'Missing PyInstaller bundle component: _internal/{pattern}')
@@ -140,6 +141,7 @@ def build(args):
 
         bundle = stage / APP
         verify_onedir(bundle)
+        subprocess.run([str(bundle / EXE), '--tk-smoke-test'], cwd=bundle, env=env, check=True)
         shutil.copyfile(HERE / 'INSTALL-WINDOWS.md', bundle / 'INSTALL-WINDOWS.md')
         archive = stage / f'{stem}.zip'
         zip_bundle(bundle, archive)

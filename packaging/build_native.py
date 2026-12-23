@@ -71,6 +71,16 @@ def build(args):
         bundle = stage / (f'{APP}.app' if sys.platform == 'darwin' else APP)
         if not bundle.exists():
             raise ValueError(f'PyInstaller bundle was not created: {bundle}')
+        if sys.platform == 'linux':
+            xvfb_run = shutil.which('xvfb-run')
+            if not xvfb_run:
+                raise ValueError('Install xvfb to run the bundled Tk image-bridge smoke test.')
+            subprocess.run(
+                [xvfb_run, '--auto-servernum', str(bundle / APP), '--tk-smoke-test'],
+                cwd=ROOT,
+                env=env,
+                check=True,
+            )
         if sys.platform == 'darwin':
             resources = bundle / 'Contents' / 'Resources'
             resources.mkdir(exist_ok=True)
